@@ -20,6 +20,7 @@ async function main() {
 
   const response = await client.chat.completions.create({
     model: "anthropic/claude-haiku-4.5",
+    max_tokens: 1024,
     messages: [{ role: "user", content: prompt }],
     tools: [
       {
