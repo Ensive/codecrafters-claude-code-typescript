@@ -46,41 +46,27 @@ async function main() {
 
   if (!response.choices || response.choices.length === 0) {
     throw new Error("no choices in response");
-  } else {
-    // console.log(response.choices[0].message.tool_calls);
+  }
 
-    // extract the tool call
-    const toolCall = response.choices[0].message.tool_calls[0];
-    const toolName = toolCall.function.name;
+  const message = response.choices[0].message;
+  const toolCalls = message.tool_calls;
+
+  if (toolCalls && toolCalls.length > 0) {
+    const toolCall = toolCalls[0];
+    if (toolCall.type !== "function") {
+      throw new Error(`unsupported tool call type: ${toolCall.type}`);
+    }
     const toolArguments = JSON.parse(toolCall.function.arguments) as {
       file_path: string;
     };
-    // console.log(toolName, toolArguments);
-
-    // Execute the tool: Your program must perform the action requested. For the Read tool, use your language's file system library to read the file at the requested file_path.
-    // read the file
     const fileContent = fs.readFileSync(toolArguments.file_path, "utf8");
     console.log(fileContent);
-
-    // tool call
-    // [
-    //   {
-    //     type: "function",
-    //     index: 0,
-    //     id: "toolu_bdrk_01JpYHJNXGCch6hpMZDhd3i4",
-    //     function: {
-    //       name: "Read",
-    //       arguments: "{\"file_path\": \"apple.py\"}",
-    //     },
-    //   }
-    // ]
+  } else {
+    console.log(message.content);
   }
 
   // You can use print statements as follows for debugging, they'll be visible when running tests.
   console.error("Logs from your program will appear here!");
-
-  // TODO: Uncomment the lines below to pass the first stage
-  // console.log(response.choices[0].message.content);
 }
 
 main();
