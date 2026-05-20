@@ -1,4 +1,5 @@
 import type OpenAI from "openai";
+import { executeBashCommand } from "../bash-executor.ts";
 import { readFileSecurely } from "../file-reader.ts";
 import { writeFileSecurely } from "../file-writer.ts";
 
@@ -9,6 +10,10 @@ type ReadToolArgs = {
 type WriteToolArgs = {
   file_path: string;
   content: string;
+};
+
+type BashToolArgs = {
+  command: string;
 };
 
 export type ToolExecutionContext = {
@@ -64,6 +69,26 @@ function parseWriteArgs(raw: string): WriteToolArgs {
   }
 
   return { file_path: record.file_path, content: record.content };
+}
+
+function parseBashArgs(raw: string): BashToolArgs {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new Error("invalid tool arguments");
+  }
+
+  if (typeof parsed !== "object" || parsed === null) {
+    throw new Error("invalid tool arguments");
+  }
+
+  const record = parsed as Record<string, unknown>;
+  if (typeof record.command !== "string" || !record.command) {
+    throw new Error("command is required");
+  }
+
+  return { command: record.command };
 }
 
 const READ_TOOL: ToolRegistryEntry<ReadToolArgs> = {
@@ -124,4 +149,33 @@ const WRITE_TOOL: ToolRegistryEntry<WriteToolArgs> = {
   },
 };
 
-export const TOOL_REGISTRY: ToolRegistryEntry<any>[] = [READ_TOOL, WRITE_TOOL];
+const BASH_TOOL: ToolRegistryEntry<BashToolArgs> = {
+  name: "Bash",
+  definition: {
+    type: "function",
+    function: {
+      name: "Bash",
+      description: "Execute a shell command",
+      parameters: {
+        type: "object",
+        properties: {
+          command: {
+            type: "string",
+            description: "The command to execute",
+          },
+        },
+        required: ["command"],
+      },
+    },
+  },
+  parseArguments: parseBashArgs,
+  async execute(args, context) {
+    return executeBashCommand(args.command, context.workspaceRoot);
+  },
+};
+
+export const TOOL_REGISTRY: ToolRegistryEntry<any>[] = [
+  READ_TOOL,
+  WRITE_TOOL,
+  BASH_TOOL,
+];
