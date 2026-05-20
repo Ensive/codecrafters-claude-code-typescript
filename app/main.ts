@@ -47,7 +47,7 @@ async function main() {
   if (!response.choices || response.choices.length === 0) {
     throw new Error("no choices in response");
   } else {
-    console.log(response.choices[0].message.tool_calls);
+    // console.log(response.choices[0].message.tool_calls);
 
     // extract the tool call
     const toolCall = response.choices[0].message.tool_calls[0];
