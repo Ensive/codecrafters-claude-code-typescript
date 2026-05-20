@@ -55,16 +55,12 @@ async function main() {
     const toolArguments = JSON.parse(toolCall.function.arguments) as {
       file_path: string;
     };
-    console.log(toolName, toolArguments);
+    // console.log(toolName, toolArguments);
 
     // Execute the tool: Your program must perform the action requested. For the Read tool, use your language's file system library to read the file at the requested file_path.
     // read the file
     const fileContent = fs.readFileSync(toolArguments.file_path, "utf8");
-    if (!fileContent) {
-      throw new Error("file not found");
-    } else {
-      console.log(fileContent);
-    }
+    console.log(fileContent);
 
     // tool call
     // [
